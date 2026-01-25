@@ -1,0 +1,16 @@
+﻿.sortable-header {
+    cursor: pointer;
+}
+
+
+.header-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+    user-select: none;
+}
+
+.sortable-header:hover {
+    color: var(--mud-palette-primary);
+}

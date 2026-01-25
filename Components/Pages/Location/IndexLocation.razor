@@ -1,0 +1,118 @@
+﻿@page "/locations"
+@using MinhaCasaMinhaDivida.Interfaces.Services
+@using MinhaCasaMinhaDivida.Models.Locations
+@inject ILocationService LocationService
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+<MudPaper Class="pa-4">
+
+    <MudStack Row AlignItems="@AlignItems.Center" JustifyContent="space-between" Class="mb-4">
+        <MudText Typo="Typo.h5">Localizações</MudText>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Success"
+                   StartIcon="@Icons.Material.Filled.Add"
+                   OnClick="Create">
+            Nova localização
+        </MudButton>
+    </MudStack>
+
+    <MudProgressLinear Indeterminate
+                       Color="Color.Primary"
+                       Class="mb-2"
+                       Style="@($"visibility:{(isLoading ? "visible" : "hidden")}")" />
+
+    <MudStack Row AlignItems="@AlignItems.Stretch" Spacing="1" Class="mb-4">
+
+        <MudTextField T="string"
+                      Placeholder="Buscar..."
+                      Immediate
+                      @bind-Value="search"
+                      Variant="Variant.Outlined"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      OnKeyDown="HandleEnter"
+                      Style="flex:1;" />
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Style="height:56px; min-width:110px;"
+                   OnClick="Load">
+            Buscar
+        </MudButton>
+
+    </MudStack>
+
+    <MudTable Items="locations"
+              Hover
+              Dense
+              Bordered
+              Loading="locations is null">
+
+        <HeaderContent>
+            <MudTh @onclick="() => SortBy(nameof(Country))" Class="sortable-header">
+                <span class="header-content">
+                    <span>País</span>
+                    @SortIcon(nameof(Country))
+                </span>
+            </MudTh>
+
+            <MudTh @onclick="() => SortBy(nameof(State))" Class="sortable-header">
+                <span class="header-content">
+                    <span>Estado</span>
+                    @SortIcon(nameof(State))
+                </span>
+            </MudTh>
+
+            <MudTh @onclick="() => SortBy(nameof(City))" Class="sortable-header">
+                <span class="header-content">
+                    <span>Cidade</span>
+                    @SortIcon(nameof(City))
+                </span>
+            </MudTh>
+
+            <MudTh>
+                Região
+            </MudTh>
+
+            <MudTh>
+                Bairro
+            </MudTh>
+
+            <MudTh Align="Align.Center">
+                Ações
+            </MudTh>
+        </HeaderContent>
+
+        <RowTemplate>
+            <MudTd>@context.Country.Name</MudTd>
+            <MudTd>@context.State.Name</MudTd>
+            <MudTd>@context.City.Name</MudTd>
+            <MudTd>@context.CityRegion.Name</MudTd>
+            <MudTd>@context.Neighborhood.Name</MudTd>
+
+            <MudTd Align="Align.Center">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                               Color="Color.Primary"
+                               Size="Size.Small"
+                               OnClick="@(() => Edit(context.Id))" />
+
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                               Color="Color.Error"
+                               Size="Size.Small"
+                               OnClick="@(() => Delete(context.Id))" />
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Align="Align.Center">Nenhum registro encontrado</MudText>
+        </NoRecordsContent>
+
+        <LoadingContent>
+            <MudProgressCircular Indeterminate Size="Size.Medium" />
+        </LoadingContent>
+
+    </MudTable>
+
+</MudPaper>
