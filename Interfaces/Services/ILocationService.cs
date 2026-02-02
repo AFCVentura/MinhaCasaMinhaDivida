@@ -1,4 +1,5 @@
-﻿using MinhaCasaMinhaDivida.Dtos.Locations;
+﻿using MinhaCasaMinhaDivida.Helpers.Locations;
+using MinhaCasaMinhaDivida.Helpers.Locations.Details;
 using MinhaCasaMinhaDivida.Models.Locations;
 
 namespace MinhaCasaMinhaDivida.Interfaces.Services
@@ -11,7 +12,7 @@ namespace MinhaCasaMinhaDivida.Interfaces.Services
             string? search,
             string? sortColumn,
             bool sortAsc);
-
+        Task<IEnumerable<AdministrativeLocation>> GetAdministrativeLocationsAsync(string search);
         Task<IEnumerable<Country>> GetCountriesAsync(string search);
         Task<IEnumerable<State>> GetStatesAsync(int countryId, string search);
         Task<IEnumerable<City>> GetCitiesAsync(int stateId, string search);
@@ -41,6 +42,7 @@ namespace MinhaCasaMinhaDivida.Interfaces.Services
         Task<State> GetOrCreateStateAsync(int countryId, string name);
         Task<City> GetOrCreateCityAsync(int stateId, string name);
         Task<CityRegion> GetOrCreateRegionAsync(int cityId, string name);
+        Task<Neighborhood> GetOrCreateNeighborhoodAsync(int regionId, string name);
 
         #region Create Methods
 
@@ -75,6 +77,10 @@ namespace MinhaCasaMinhaDivida.Interfaces.Services
             int cityId,
             int cityRegionId,
             int neighborhoodId);
+        Task<bool> AdministrativeLocationExistsAsync(
+            int cityRegionId,
+            string neighborhoodName,
+            int? ignoreAdministrativeLocationId = null);
 
         Task<bool> NeighborhoodExistsAsync(
             int cityRegionId,
@@ -88,6 +94,18 @@ namespace MinhaCasaMinhaDivida.Interfaces.Services
             int cityRegionId,
             string neighborhoodName);
 
+        #endregion
+
+        #region Details Cards Methods
+        /// <summary>
+        /// Esse método busca toda a árvore de descendentes de um determinado tipo de localização.
+        /// Exemplo: È um país? Busca Todos os estados, bem como suas cidades, as regiões dessas cidades e os bairros dessas regiões.
+        /// É um método pesado, mas esse sistema não pretende ter uma base de dados tão grande então não tem problema.
+        /// </summary>
+        /// <param name="countryId"></param>
+        /// <param name="locationType"></param>
+        /// <returns></returns>
+        Task<IReadOnlyList<LocationCardModel>> GenerateCards(int locationId, LocationTypes locationType);
         #endregion
     }
 }

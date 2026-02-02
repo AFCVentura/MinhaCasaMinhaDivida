@@ -4,8 +4,8 @@
     {
         public int Id { get; set; }
 
-        public string Street { get; set; } = string.Empty;
-        public string Number { get; set; } = string.Empty;
+        public string? Street { get; set; }
+        public string? Number { get; set; }
         public string? Complement { get; set; }
         public string? ZipCode { get; set; }
         public string? Description { get; set; }

@@ -22,7 +22,7 @@ namespace MinhaCasaMinhaDivida.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.House", b =>
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.FinancingAmortizationSimulation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,19 +30,120 @@ namespace MinhaCasaMinhaDivida.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("DownPayment")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("FirstInstallment")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("HouseFinancingSimulationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HouseFinancingSimulationId1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HouseFinancingSimulationId2")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InstallmentCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("InterestRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LastInstallment")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("System")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HouseFinancingSimulationId1")
+                        .IsUnique()
+                        .HasFilter("[HouseFinancingSimulationId1] IS NOT NULL");
+
+                    b.HasIndex("HouseFinancingSimulationId2")
+                        .IsUnique()
+                        .HasFilter("[HouseFinancingSimulationId2] IS NOT NULL");
+
+                    b.HasIndex("HouseFinancingSimulationId", "System")
+                        .IsUnique();
+
+                    b.ToTable("FinancingAmortizationSimulations");
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.House", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AddressId")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("Area")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Bathrooms")
+                        .HasColumnType("int");
 
                     b.Property<int?>("Bedrooms")
                         .HasColumnType("int");
 
-                    b.Property<int>("ListingType")
-                        .HasColumnType("int");
+                    b.Property<decimal>("CondominiumFee")
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("Notes")
+                    b.Property<string>("CondominiumFeeTaxType")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Number")
+                    b.Property<string>("ContactName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactPhone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EstimatedMortgagePaymentsNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Garages")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("HasAirConditioner")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasConcierge")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasElevator")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("HouseSourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HousingType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("IPTUMonthly")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("IPTUTaxType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ITBITaxType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ListingType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PreviewImageUrl")
@@ -51,22 +152,112 @@ namespace MinhaCasaMinhaDivida.Migrations
                     b.Property<string>("PreviewTitle")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal?>("Price")
+                    b.Property<int?>("RealEstateAgencyId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("RentPrice")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("SourceSite")
+                    b.Property<string>("RentalInsuranceTaxType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("SalePrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SecurityDepositTaxType")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SourceUrl")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Street")
+                    b.HasKey("Id");
+
+                    b.HasIndex("AddressId");
+
+                    b.HasIndex("HouseSourceId");
+
+                    b.HasIndex("RealEstateAgencyId");
+
+                    b.ToTable("Houses");
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.HouseFinancingSimulation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Program")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SimulatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HouseId")
+                        .IsUnique();
+
+                    b.ToTable("HouseFinancingSimulations");
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.HouseSource", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BaseUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Houses");
+                    b.ToTable("HouseSources");
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.RealEstateAgency", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InstagramUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WebsiteUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RealEstateAgencies");
                 });
 
             modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Locations.Address", b =>
@@ -87,11 +278,9 @@ namespace MinhaCasaMinhaDivida.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Number")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Street")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ZipCode")
@@ -258,6 +447,60 @@ namespace MinhaCasaMinhaDivida.Migrations
                     b.ToTable("States");
                 });
 
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.FinancingAmortizationSimulation", b =>
+                {
+                    b.HasOne("MinhaCasaMinhaDivida.Models.Houses.HouseFinancingSimulation", "HouseFinancingSimulation")
+                        .WithMany()
+                        .HasForeignKey("HouseFinancingSimulationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("MinhaCasaMinhaDivida.Models.Houses.HouseFinancingSimulation", null)
+                        .WithOne("PRICE")
+                        .HasForeignKey("MinhaCasaMinhaDivida.Models.Houses.FinancingAmortizationSimulation", "HouseFinancingSimulationId1");
+
+                    b.HasOne("MinhaCasaMinhaDivida.Models.Houses.HouseFinancingSimulation", null)
+                        .WithOne("SAC")
+                        .HasForeignKey("MinhaCasaMinhaDivida.Models.Houses.FinancingAmortizationSimulation", "HouseFinancingSimulationId2");
+
+                    b.Navigation("HouseFinancingSimulation");
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.House", b =>
+                {
+                    b.HasOne("MinhaCasaMinhaDivida.Models.Locations.Address", "Address")
+                        .WithMany()
+                        .HasForeignKey("AddressId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MinhaCasaMinhaDivida.Models.Houses.HouseSource", "HouseSource")
+                        .WithMany()
+                        .HasForeignKey("HouseSourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MinhaCasaMinhaDivida.Models.Houses.RealEstateAgency", "RealEstateAgency")
+                        .WithMany()
+                        .HasForeignKey("RealEstateAgencyId");
+
+                    b.Navigation("Address");
+
+                    b.Navigation("HouseSource");
+
+                    b.Navigation("RealEstateAgency");
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.HouseFinancingSimulation", b =>
+                {
+                    b.HasOne("MinhaCasaMinhaDivida.Models.Houses.House", "House")
+                        .WithOne("FinancingSimulation")
+                        .HasForeignKey("MinhaCasaMinhaDivida.Models.Houses.HouseFinancingSimulation", "HouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("House");
+                });
+
             modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Locations.Address", b =>
                 {
                     b.HasOne("MinhaCasaMinhaDivida.Models.Locations.AdministrativeLocation", "AdministrativeLocation")
@@ -354,6 +597,21 @@ namespace MinhaCasaMinhaDivida.Migrations
                         .IsRequired();
 
                     b.Navigation("Country");
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.House", b =>
+                {
+                    b.Navigation("FinancingSimulation")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Houses.HouseFinancingSimulation", b =>
+                {
+                    b.Navigation("PRICE")
+                        .IsRequired();
+
+                    b.Navigation("SAC")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MinhaCasaMinhaDivida.Models.Locations.City", b =>

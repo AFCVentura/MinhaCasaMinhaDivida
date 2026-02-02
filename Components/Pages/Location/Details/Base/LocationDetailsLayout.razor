@@ -1,0 +1,35 @@
+﻿<MudPaper Class="pa-6">
+
+    @if (IsLoading)
+    {
+        <MudStack AlignItems="AlignItems.Center" Class="mt-6">
+            <MudProgressCircular Indeterminate Size="Size.Large" />
+        </MudStack>
+    }
+    else
+    {
+        <!-- HEADER -->
+        <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="mb-6">
+
+            <MudText Typo="Typo.h4" Align="Align.Center">
+                @Title
+            </MudText>
+
+            <MudText Typo="Typo.subtitle1" Color="Color.Secondary">
+                @Subtitle.Text <MudLink Href="@Subtitle.Url">@Subtitle.ParentName</MudLink>
+            </MudText>
+
+        </MudStack>
+
+        <!-- CARDS -->
+        <MudGrid Justify="Justify.Center" Spacing="3">
+            @foreach (var card in Cards)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <LocationChildrenCard Model="card" />
+                </MudItem>
+            }
+        </MudGrid>
+    }
+
+</MudPaper>

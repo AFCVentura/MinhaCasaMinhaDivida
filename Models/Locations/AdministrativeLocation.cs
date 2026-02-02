@@ -20,7 +20,15 @@
         public Neighborhood Neighborhood { get; set; } = null!;
         public string? Description { get; set; }
 
+        // Propriedade usada para mostrar o local para o usuário
         public string DisplayName =>
-            $"{Neighborhood.Name} - {CityRegion.Name} / {City.Name} - {State.Code}, {Country.Code}";
+            $"{Neighborhood?.Name ?? "?"} - {CityRegion?.Name ?? "?"} / " +
+            $"{City?.Name ?? "?"} - {State?.Name ?? "?"}, {Country?.Name ?? "?"}";
+
+        // Propriedade usada na busca do Google Maps, bairros podem ser diferentes as vezes e regiões da cidade não são marcadas, então removi
+        public string SearchName =>
+            $"{City?.Name ?? " "}, {State?.Name ?? " "}, {Country?.Name ?? " "}";
+
+
     }
 }

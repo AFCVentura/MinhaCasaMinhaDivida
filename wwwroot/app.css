@@ -49,3 +49,82 @@ h1:focus {
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
+
+
+.location-card {
+    height: 520px;
+    display: flex;
+    flex-direction: column;
+}
+
+.location-card-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.location-card-title {
+    font-weight: 600;
+}
+
+.location-card-divider {
+    flex: 0 0 auto !important;
+    height: 1px !important;
+    max-height: 1px !important;
+    min-height: 1px !important;
+    align-self: stretch;
+}
+
+
+.location-card-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Linha do item */
+.location-tree-row {
+    display: flex;
+    align-items: start;
+    gap: 6px;
+}
+
+/* Botão de expandir */
+.location-tree-toggle {
+    padding: 4px;
+}
+
+/* Espaço reservado quando não tem dropdown */
+.location-tree-spacer {
+    width: 32px;
+}
+
+/* Link do item */
+.location-tree-link {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Container dos filhos */
+.location-tree-children {
+    margin-left: 24px;
+    border-left: 1px dashed var(--mud-palette-divider);
+    padding-left: 8px;
+}
+
+/* House Form */
+.page-root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.content-grid {
+    flex: 1;
+}
+
+.fill-height {
+    height: 100%;
+}

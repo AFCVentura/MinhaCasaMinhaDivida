@@ -1,0 +1,51 @@
+﻿@using MinhaCasaMinhaDivida.Helpers.Locations.Details
+
+<MudListItem Class="location-tree-item" T="LocationLinkModel" OnClick="Toggle">
+
+    <div class="location-tree-row">
+
+        @if (Item.HasDropdown)
+        {
+            <MudIconButton
+                Icon="@(_expanded ? Icons.Material.Filled.ExpandMore : Icons.Material.Filled.ChevronRight)"
+                Size="Size.Small"
+                OnClick="Toggle"
+                Class="location-tree-toggle" />
+        }
+        else
+        {
+            <span class="location-tree-spacer"></span>
+        }
+
+        <MudLink Href="@Item.LocationUrl"
+                 Class="location-tree-link">
+            @Item.LocationText
+        </MudLink>
+
+    </div>
+
+</MudListItem>
+
+@if (_expanded && Item.HasDropdown)
+{
+    <div class="location-tree-children">
+        <MudList Dense="true" T="LocationTreeItem">
+            @foreach (var child in Item.Children)
+            {
+                <LocationTreeItem Item="child" />
+            }
+        </MudList>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public LocationLinkModel Item { get; set; } = default!;
+
+    private bool _expanded;
+
+    private void Toggle()
+    {
+        _expanded = !_expanded;
+    }
+}

@@ -1,0 +1,26 @@
+﻿@using MinhaCasaMinhaDivida.Helpers.Locations.Details
+
+<MudCard Class="location-card" Elevation="2">
+    <MudCardContent Class="location-card-content">
+
+        <!-- Título -->
+        <MudLink Href="@Model.ChildrenLocationUrl"
+                 Typo="Typo.h6"
+                 Class="location-card-title">
+            @Model.ChildrenLocationName
+        </MudLink>
+
+        <MudDivider Class="location-card-divider" />
+
+        <!-- Área com scroll -->
+        <div class="location-card-scroll">
+            <MudList Dense="true" T="LocationTreeItem">
+                @foreach (var link in Model.Links)
+                {
+                    <LocationTreeItem Item="link" />
+                }
+            </MudList>
+        </div>
+
+    </MudCardContent>
+</MudCard>

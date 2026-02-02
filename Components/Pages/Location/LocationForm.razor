@@ -1,7 +1,7 @@
-﻿@page "/locations/create"
-@using MinhaCasaMinhaDivida.Dtos.Locations
-@using MinhaCasaMinhaDivida.Models.Locations
+﻿@using MinhaCasaMinhaDivida.Helpers
+@using MinhaCasaMinhaDivida.Helpers.Locations
 @using MinhaCasaMinhaDivida.Interfaces.Services
+@using MinhaCasaMinhaDivida.Models.Locations
 @inject ILocationService LocationService
 @inject ISnackbar Snackbar
 
@@ -31,10 +31,11 @@
                              Value="@SelectedCountryItem"
                              ValueChanged="OnCountrySelected"
                              SearchFunc="SearchCountries"
-                             ToStringFunc="i => i.Text"
+                             ToStringFunc="i => i?.Text ?? string.Empty"
+                             OpenOnFocus="true"
+                             MinCharacters="1"
                              Immediate="true"
-                             Clearable="true"
-                             OnBlur="OnCountryBlur" />
+                             Clearable="true" />
         </MudItem>
 
         <!-- ESTADO -->
@@ -49,12 +50,10 @@
                              ValueChanged="OnStateSelected"
                              SearchFunc="SearchStates"
                              ToStringFunc="i => i.Text"
+                             OpenOnFocus="true"
+                             MinCharacters="1"
                              Immediate="true"
-                             Clearable="true"
-                             OnBlur="OnStateBlur" />
-
-
-
+                             Clearable="true" />
         </MudItem>
 
         <!-- CIDADE -->
@@ -69,10 +68,10 @@
                              ValueChanged="OnCitySelected"
                              SearchFunc="SearchCities"
                              ToStringFunc="i => i.Text"
+                             OpenOnFocus="true"
+                             MinCharacters="1"
                              Immediate="true"
-                             Clearable="true"
-                             OnBlur="OnCityBlur" />
-
+                             Clearable="true" />
         </MudItem>
 
         <!-- REGIÃO -->
@@ -87,9 +86,10 @@
                              ValueChanged="OnRegionSelected"
                              SearchFunc="SearchRegions"
                              ToStringFunc="i => i.Text"
+                             OpenOnFocus="true"
+                             MinCharacters="1"
                              Immediate="true"
-                             Clearable="true"
-                             OnBlur="OnRegionBlur" />
+                             Clearable="true" />
         </MudItem>
 
         <!-- BAIRRO -->
@@ -120,7 +120,8 @@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Primary"
                    Disabled="@IsSubmitting"
-                   OnClick="CreateLocationAsync">
+                   OnClick="SaveAsync">
+
             @if (IsSubmitting)
             {
                 <MudProgressCircular Indeterminate Size="Size.Medium" Class="mr-2" />
@@ -130,6 +131,7 @@
             {
                 <span>Adicionar localização</span>
             }
+
         </MudButton>
     </MudStack>
 </MudPaper>

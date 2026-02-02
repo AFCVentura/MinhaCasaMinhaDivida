@@ -1,8 +1,13 @@
-﻿@page "/locations/edit/{id}"
+﻿@page "/locations/edit/{Id:int}"
+@inject NavigationManager Nav
 
-<h3>Edit</h3>
+
+<LocationForm IsEdit="true"
+              AdministrativeLocationId="Id"
+              OnSaved="GoBack" />
 
 @code {
-    [Parameter]
-    public string Id { get; set; } = default!;
+    [Parameter] public int Id { get; set; }
+
+    void GoBack() => Nav.NavigateTo("/locations");
 }

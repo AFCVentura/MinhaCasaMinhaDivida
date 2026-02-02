@@ -23,6 +23,8 @@ namespace MinhaCasaMinhaDivida
                     builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<ILocationService, LocationService>();
+            builder.Services.AddScoped<IHouseSourceService, HouseSourceService>();
+            builder.Services.AddScoped<IRealEstateAgencyService, RealEstateAgencyService>();
 
             var app = builder.Build();
 

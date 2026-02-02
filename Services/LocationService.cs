@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MinhaCasaMinhaDivida.Data;
-using MinhaCasaMinhaDivida.Dtos.Locations;
+using MinhaCasaMinhaDivida.Helpers.Locations;
+using MinhaCasaMinhaDivida.Helpers.Locations.Details;
 using MinhaCasaMinhaDivida.Interfaces.Services;
-using MinhaCasaMinhaDivida.Models;
 using MinhaCasaMinhaDivida.Models.Locations;
 
 namespace MinhaCasaMinhaDivida.Services
@@ -68,6 +68,50 @@ namespace MinhaCasaMinhaDivida.Services
             };
 
             return await query.ToListAsync();
+        }
+
+        /// <summary>
+        /// Get all administrative locations within a certain search, this search doesn't need to be exact
+        /// </summary>
+        /// <param name="search"></param>
+        /// <returns></returns>
+        public async Task<IEnumerable<AdministrativeLocation>> GetAdministrativeLocationsAsync(string search)
+        {
+            if (string.IsNullOrWhiteSpace(search))
+                return Enumerable.Empty<AdministrativeLocation>();
+
+            var terms = search
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            IQueryable<AdministrativeLocation> query = _context.AdministrativeLocations
+                .Include(x => x.Neighborhood)
+                .Include(x => x.CityRegion)
+                .Include(x => x.City)
+                .Include(x => x.State)
+                .Include(x => x.Country);
+
+            foreach (var term in terms)
+            {
+                var t = term;
+
+                query = query.Where(x =>
+                    x.Neighborhood.Name.Contains(t) ||
+                    x.CityRegion.Name.Contains(t) ||
+                    x.City.Name.Contains(t) ||
+                    x.State.Name.Contains(t) ||
+                    x.State.Code.Contains(t) ||
+                    x.Country.Name.Contains(t) ||
+                    x.Country.Code.Contains(t)
+                );
+            }
+
+            return await query
+                .OrderBy(x => x.Country.Name)
+                .ThenBy(x => x.State.Name)
+                .ThenBy(x => x.City.Name)
+                .ThenBy(x => x.CityRegion.Name)
+                .ThenBy(x => x.Neighborhood.Name)
+                .ToListAsync();
         }
 
         /// <summary>
@@ -407,6 +451,19 @@ namespace MinhaCasaMinhaDivida.Services
                 a.NeighborhoodId == neighborhoodId);
         }
 
+        public async Task<bool> AdministrativeLocationExistsAsync(
+            int cityRegionId,
+            string neighborhoodName,
+            int? ignoreAdministrativeLocationId = null)
+        {
+            neighborhoodName = neighborhoodName.Trim();
+
+            return await _context.AdministrativeLocations.AnyAsync(al =>
+                al.CityRegionId == cityRegionId &&
+                al.Neighborhood.Name == neighborhoodName &&
+                (ignoreAdministrativeLocationId == null || al.Id != ignoreAdministrativeLocationId));
+        }
+
         /// <summary>
         /// Asynchronously determines whether a neighborhood with the specified name exists in the given city region,
         /// optionally excluding a neighborhood by its ID.
@@ -533,6 +590,22 @@ namespace MinhaCasaMinhaDivida.Services
             return entity;
         }
 
+        public async Task<Neighborhood> GetOrCreateNeighborhoodAsync(int regionId, string name)
+        {
+            name = name.Trim();
+            var entity = await _context.Neighborhoods
+                .FirstOrDefaultAsync(c => c.Name == name && c.CityRegionId == regionId);
+            if (entity != null) return entity;
+            entity = new Neighborhood
+            {
+                Name = name,
+                CityRegionId = regionId
+            };
+            _context.Neighborhoods.Add(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
         #endregion
 
         #region "Get or Create" Helper Methods
@@ -641,6 +714,156 @@ namespace MinhaCasaMinhaDivida.Services
             await _context.SaveChangesAsync();
 
             return entity;
+        }
+        #endregion
+
+        #region Details Childrens Methods
+
+        public async Task<IReadOnlyList<LocationCardModel>> GenerateCards(int locationId, LocationTypes locationType)
+        {
+            switch (locationType)
+            {
+                case LocationTypes.countries:
+                    return await GenerateStateCards(locationId, locationType);
+                case LocationTypes.states:
+                    return await GenerateCitiesCards(locationId, locationType);
+                case LocationTypes.cities:
+                    return await GenerateRegionsCards(locationId, locationType);
+                case LocationTypes.regions:
+                    return await GenerateNeighborhoodsCards(locationId, locationType);
+                case LocationTypes.neighborhoods:
+                    return new List<LocationCardModel>();
+                default:
+                    return new List<LocationCardModel>();
+            }
+        }
+
+        // Gera os cards de estados de um país
+        private async Task<IReadOnlyList<LocationCardModel>> GenerateStateCards(int countryId, LocationTypes locationType)
+        {
+
+            var states =                 
+                await _context
+                .States
+                .Where(x => x.CountryId == countryId)
+                .Include(x => x.Cities)
+                .ThenInclude(x => x.Regions)
+                .ThenInclude(x => x.Neighborhoods)
+                .ToListAsync();
+
+            // Lista de cards de estados de um país
+            var countryStatesCardModels = new List<LocationCardModel>();
+
+            // mapeia um card para cada estado e dentro de cada card, links dentro de links para cidades, regiões e bairros.
+            foreach (var state in states)
+            {
+                // card do estado
+                var stateCardModel = new LocationCardModel(state.Name, LocationTypes.states, state.Id, new List<LocationLinkModel>());
+
+                foreach (var city in state.Cities)
+                {
+                    var cityLinkModel = new LocationLinkModel(city.Id, LocationTypes.cities, city.Name);
+                    foreach (var region in city.Regions)
+                    {
+                        var regionLinkModel = new LocationLinkModel(region.Id, LocationTypes.regions, region.Name);
+                        foreach (var neighborhood in region.Neighborhoods)
+                        {
+                            var neighborhoodLinkModel = new LocationLinkModel(neighborhood.Id, LocationTypes.neighborhoods, neighborhood.Name);
+                            regionLinkModel.Children.Add(neighborhoodLinkModel);
+                        }
+                        cityLinkModel.Children.Add(regionLinkModel);
+                    }
+                    stateCardModel.Links.Add(cityLinkModel);
+                }
+                countryStatesCardModels.Add(stateCardModel);
+            }
+
+            return countryStatesCardModels;
+        }
+        // Gera os cards de cidades de um estado
+        private async Task<IReadOnlyList<LocationCardModel>> GenerateCitiesCards(int stateId, LocationTypes locationType)
+        {
+            var cities =
+                await _context
+                .Cities
+                .Where(x => x.StateId == stateId)
+                .Include(x => x.Regions)
+                .ThenInclude(x => x.Neighborhoods)
+                .ToListAsync();
+
+            // Lista de cards de cidades de um estado
+            var stateCitiesCardModels = new List<LocationCardModel>();
+
+            // mapeia um card para cada cidade e dentro de cada card, links dentro de links para regiões e bairros.
+            foreach (var city in cities)
+            {
+                // card da cidade
+                var cityCardModel = new LocationCardModel(city.Name, LocationTypes.cities, city.Id, new List<LocationLinkModel>());
+
+                foreach (var region in city.Regions)
+                {
+                    var regionLinkModel = new LocationLinkModel(region.Id, LocationTypes.regions, region.Name);
+                    foreach (var neighborhood in region.Neighborhoods)
+                    {
+                        var neighborhoodLinkModel = new LocationLinkModel(neighborhood.Id, LocationTypes.neighborhoods, neighborhood.Name);
+                        regionLinkModel.Children.Add(neighborhoodLinkModel);
+                    }
+                    cityCardModel.Links.Add(regionLinkModel);
+                }
+                stateCitiesCardModels.Add(cityCardModel);
+            }
+            
+            return stateCitiesCardModels;
+        }
+
+        // Gera os cards de regiões de uma cidade
+        private async Task<IReadOnlyList<LocationCardModel>> GenerateRegionsCards(int cityId, LocationTypes locationType)
+        {
+            var regions =
+                await _context
+                .CityRegions
+                .Where(x => x.CityId == cityId)
+                .Include(x => x.Neighborhoods)
+                .ToListAsync();
+
+            // Lista de cards de regiões de uma cidade
+            var cityRegionsCardModels = new List<LocationCardModel>();
+
+            // mapeia um card para cada região e dentro de cada card, links de bairros.
+            foreach (var region in regions)
+            {
+                // card da região
+                var regionCardModel = new LocationCardModel(region.Name, LocationTypes.regions, region.Id, new());
+
+                foreach (var neighborhood in region.Neighborhoods)
+                {
+                    var neighborhoodLinkModel = new LocationLinkModel(neighborhood.Id, LocationTypes.neighborhoods, neighborhood.Name);
+                    regionCardModel.Links.Add(neighborhoodLinkModel);
+                }
+                cityRegionsCardModels.Add(regionCardModel);
+            }            
+            return cityRegionsCardModels;
+        }
+        // Gera os cards de bairros de uma região
+        private async Task<IReadOnlyList<LocationCardModel>> GenerateNeighborhoodsCards(int regionId, LocationTypes locationType)
+        {
+            var neighborhoods =
+                await _context
+                .Neighborhoods
+                .Where(x => x.CityRegionId == regionId)
+                .ToListAsync();
+
+            // Lista de cards de bairros de uma região
+            var regionNeighborhoodsCardModels = new List<LocationCardModel>();
+
+            // mapeia um card para cada bairro, por enquanto vazio por dentro.
+            foreach (var neighborhood in neighborhoods)
+            {
+                // card do bairro
+                var neighborhoodCardModel = new LocationCardModel(neighborhood.Name, LocationTypes.neighborhoods, neighborhood.Id, new());
+                regionNeighborhoodsCardModels.Add(neighborhoodCardModel);
+            }
+            return regionNeighborhoodsCardModels;
         }
         #endregion
     }

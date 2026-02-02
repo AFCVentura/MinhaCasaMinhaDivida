@@ -1,4 +1,4 @@
-﻿namespace MinhaCasaMinhaDivida.Dtos.Locations
+﻿namespace MinhaCasaMinhaDivida.Helpers.Locations
 {
     public class CreateLocationDto
     {

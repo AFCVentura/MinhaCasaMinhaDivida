@@ -1,8 +1,90 @@
-﻿@page "/locations/delete/{id}"
+﻿@page "/locations/delete/{Id:int}"
+@using MinhaCasaMinhaDivida.Interfaces.Services
+@using MudBlazor
 
-<h3>Delete</h3>
+@inject ILocationService LocationService
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
 
-@code {
-    [Parameter]
-    public string Id { get; set; } = default!;
-}
+<PageTitle>Excluir Localização</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-10">
+
+    @if (IsLoading)
+    {
+        <MudPaper Class="pa-6 d-flex justify-center">
+            <MudProgressCircular Indeterminate Size="Size.Large" />
+        </MudPaper>
+    }
+    else if (LoadError is not null)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Filled">
+            @LoadError
+        </MudAlert>
+    }
+    else if (Location is not null)
+    {
+        <MudPaper Class="pa-6" Elevation="6">
+
+            <MudText Typo="Typo.h5" Color="Color.Error" GutterBottom>
+                ⚠️ Confirmar exclusão
+            </MudText>
+
+            <MudText Class="mb-4">
+                Você tem certeza que deseja excluir esta localização administrativa?
+                <b>Essa ação não pode ser desfeita.</b>
+            </MudText>
+
+            <MudDivider Class="my-4" />
+
+            <MudList T="string" Dense="true">
+                <MudListItem><b>País:</b> @Location.Country.Name</MudListItem>
+                <MudListItem><b>Estado:</b> @Location.State.Name</MudListItem>
+                <MudListItem><b>Cidade:</b> @Location.City.Name</MudListItem>
+                <MudListItem><b>Região:</b> @Location.CityRegion.Name</MudListItem>
+                <MudListItem><b>Bairro:</b> @Location.Neighborhood.Name</MudListItem>
+
+                @if (!string.IsNullOrWhiteSpace(Location.Description))
+                {
+                    <MudListItem><b>Descrição:</b> @Location.Description</MudListItem>
+                }
+            </MudList>
+
+            @if (DeleteError is not null)
+            {
+                <MudAlert Severity="Severity.Error" Class="mt-4">
+                    @DeleteError
+                </MudAlert>
+            }
+
+            <MudDivider Class="my-4" />
+
+            <MudStack Direction="Row" Spacing="2" Justify="Justify.FlexEnd">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Default"
+                           Disabled="@IsDeleting"
+                           OnClick="Cancel">
+                    Cancelar
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Error"
+                           Disabled="@IsDeleting"
+                           OnClick="ConfirmDeleteAsync"
+                           StartIcon="@Icons.Material.Filled.Delete">
+                    @if (IsDeleting)
+                    {
+                        <MudProgressCircular Indeterminate Size="Size.Small" Class="me-2" />
+                        <span>Excluindo...</span>
+                    }
+                    else
+                    {
+                        <span>Excluir</span>
+                    }
+                </MudButton>
+            </MudStack>
+
+        </MudPaper>
+    }
+
+</MudContainer>

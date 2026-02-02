@@ -1,0 +1,286 @@
+﻿@inject ILocationService LocationService
+@inject IHouseSourceService HouseSourceService
+@inject IRealEstateAgencyService RealEstateAgencyService
+@using MinhaCasaMinhaDivida.Interfaces.Services
+@using MinhaCasaMinhaDivida.Models.Locations
+@using MinhaCasaMinhaDivida.Models.Houses
+@using MinhaCasaMinhaDivida.Helpers
+
+<MudPaper Class="page-root pa-4">
+    <MudText Typo="Typo.h3" Class="mb-2">
+        Adicionar Moradia
+    </MudText>
+    <MudGrid Spacing="2" Class="content-grid">
+        <MudItem xs="12" md="7">
+            <MudPaper Class="pa-4 fill-height" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2 pt-0">
+                    Sobre o Imóvel
+                </MudText>
+                <MudGrid></MudGrid>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="5">
+            <MudPaper Class="pa-4 fill-height" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2 pt-0">
+                    Anúncio, Imobiliária e Prévia
+                </MudText>
+                <MudGrid>
+                    <MudItem xs="12" Class="pt-4">
+                        <MudText Typo="Typo.subtitle1" Class="pt-0">
+                            Sobre o Anúncio
+                        </MudText>
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-0">
+                        <MudTextField 
+                            Margin="Margin.Dense"
+                            T="string"
+                            @bind-Value="House.PreviewTitle"
+                            Label="Título"/>
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            Margin="Margin.Dense"
+                            @bind-Value="House.SourceUrl"
+                            Label="Anúncio"
+                            HelperText="URL com 'https://'" />
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            Margin="Margin.Dense"
+                            @bind-Value="House.PreviewImageUrl"
+                            Label="Imagem da capa do anúncio"
+                            HelperText="URL com 'https://'" />
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            Margin="Margin.Dense"
+                            @bind-Value="House.ContactName"
+                            Label="Nome do contato" />
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            Margin="Margin.Dense"
+                            @bind-Value="House.ContactPhone"
+                            Label="Telefone do contato" />
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-4">
+                        <MudText Typo="Typo.subtitle1" Class="pt-0">
+                            Sobre o Local do Anúncio
+                        </MudText>
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-0">
+                        <MudAutocomplete 
+                            T="AutocompleteItem<HouseSource>"
+                            @ref="HouseSourceRef"
+                            Label="Plataforma do Anúncio"
+                            Text="@HouseSourceText"
+                            TextChanged="t => HouseSourceText = t"
+                            Value="@SelectedHouseSourceItem"
+                            ValueChanged="OnHouseSourceSelected"
+                            SearchFunc="SearchHouseSource"
+                            ToStringFunc="i => i?.Text ?? string.Empty"
+                            MinCharacters="1"
+                            Immediate="true"
+                            Margin="Margin.Dense"
+                            Clearable="true"/>
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-1">
+                        <MudTextField
+                            T="string"
+                            @bind-Value="HouseSourceName"
+                            Disabled="!IsCreatingHouseSource"
+                            Margin="Margin.Dense"
+                            Label="Nome da plataforma do anúncio" />
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="HouseSourceUrl"
+                            Disabled="!IsCreatingHouseSource"
+                            Margin="Margin.Dense"
+                            Label="Site da plataforma do anúncio"
+                            HelperText="URL com 'https://'" />
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-4">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="HouseSourceDescription"
+                            Label="Descrição da plataforma do anúncio"
+                            Disabled="!IsCreatingHouseSource"
+                            Margin="Margin.Dense"
+                            Lines="5" />
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-4">
+                        <MudText Typo="Typo.subtitle1" Class="pt-0">
+                            Sobre a Imobiliária
+                        </MudText>
+                    </MudItem>
+                    <MudItem xs="6" Class="pt-4">
+                        <MudCheckBox
+                            @bind-Value="HasRealEstateAgency"
+                            Label="O anúncio tem imobiliária?"
+                            Size="Size.Small"
+                            LabelPlacement="Placement.Start" />
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-0">
+                        <MudAutocomplete 
+                            T="AutocompleteItem<RealEstateAgency>"
+                            @ref="@RealEstateAgencyRef"
+                            Label="Imobiliária"
+                            Text="@RealEstateAgencyText"
+                            TextChanged="t => RealEstateAgencyText = t"
+                            Value="@SelectedRealEstateAgencyItem"
+                            ValueChanged="OnRealEstateAgencySelected"
+                            SearchFunc="SearchRealEstateAgency"
+                            ToStringFunc="i => i?.Text ?? string.Empty"
+                            MinCharacters="1"
+                            Immediate="true"
+                            Margin="Margin.Dense"
+                            Disabled="!HasRealEstateAgency"
+                            Clearable="true" />
+                    </MudItem>
+                    <MudItem xs="4" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="RealEstateAgencyName"
+                            Disabled="!IsCreatingRealEstateAgency"
+                            Margin="Margin.Dense"
+                            Label="Nome da imobiliária" />
+                    </MudItem>
+                    <MudItem xs="4" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="RealEstateAgencyWebsiteUrl"
+                            Disabled="!IsCreatingRealEstateAgency"
+                            Margin="Margin.Dense"
+                            Label="Site da imobiliária"
+                            HelperText="URL com 'https://'" />
+                    </MudItem>
+                    <MudItem xs="4" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="RealEstateAgencyInstagramUrl"
+                            Disabled="!IsCreatingRealEstateAgency"
+                            Margin="Margin.Dense"
+                            Label="Instagram da imobiliária"
+                            HelperText="URL com 'https://'" />
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="RealEstateAgencyDescription"
+                            Label="Descrição da imobiliária"
+                            Disabled="!IsCreatingRealEstateAgency"
+                            Margin="Margin.Dense"
+                            Lines="5" />
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="7">
+            <MudPaper Class="pa-4 fill-height" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2 pt-0">
+                    Valores
+                </MudText>
+                <MudGrid></MudGrid>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="5">
+            <MudPaper Class="pa-4 fill-height" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2 pt-0">
+                    Localização
+                </MudText>
+                <MudGrid>
+                    <MudItem xs="12" Class="pt-4">
+                        <MudAutocomplete T="AdministrativeLocation"
+                                         @ref="AdministrativeLocationRef"
+                                         Label="Bairro"
+                                         Text="@AdministrativeLocationText"
+                                         TextChanged="t => AdministrativeLocationText = t"
+                                         Value="@SelectedAdministrativeLocationItem"
+                                         ValueChanged="OnAdministrativeLocationSelected"
+                                         SearchFunc="SearchAdministrativeLocation"
+                                         ToStringFunc="i => i?.DisplayName ?? string.Empty"
+                                         OpenOnFocus="true"
+                                         MinCharacters="1"
+                                         Clearable="true"
+                                         Immediate="true" />
+                    </MudItem>
+                    <MudItem xs="10" Class="pt-1">
+                        <MudTextField 
+                            T="string" 
+                            @bind-Value="Address.Street" 
+                            Label="Rua" 
+                            Disabled="!HasAdministrativeLocation"/>
+                    </MudItem>
+                    <MudItem xs="2" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="Address.Number"
+                            Label="Número"
+                            Disabled="!HasAdministrativeLocation" />
+                    </MudItem>
+                    <MudItem xs="5" Class="pt-1">
+                        <MudTextField 
+                            T="string"          
+                            @bind-Value="Address.ZipCode"
+                            Label="CEP"
+                            Disabled="!HasAdministrativeLocation" />
+                    </MudItem>
+                    <MudItem xs="5" Class="pt-1">
+                        <MudTextField 
+                            T="string"
+                            @bind-Value="Address.Complement"
+                            Label="Complemento"
+                            Disabled="!HasAdministrativeLocation" />
+                    </MudItem>
+                    <MudItem xs="2" Class="justify-content-center flex">
+                        <MudButton
+                            Disabled="!HasAdministrativeLocation || !HasStreet"
+                            Variant="Variant.Outlined"
+                            Size="Size.Small"
+                            Color="Color.Primary"
+                            OnClick="SearchOnMap">
+                            Buscar
+                        </MudButton>
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-4">
+                        @if (!string.IsNullOrWhiteSpace(CurrentMapQuery))
+                        {
+                            <div style="width:100%; height:350px;">
+                                <iframe width="100%"
+                                        height="100%"
+                                        style="border:0"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade"
+                                        src="https://www.google.com/maps?q=@CurrentMapQuery&output=embed">
+                                </iframe>
+                            </div>
+                        }
+                        else
+                        {
+                            <MudPaper Height="350px" Class="align-center d-flex flex-column justify-center">
+                                <MudIcon Icon="@Icons.Material.Filled.LocationOn" Color="Color.Secondary" Size="Size.Large"/>
+                                <MudText Color="Color.Secondary" Align="Align.Center">
+                                    Preencha o endereço e clique em <b>Buscar</b> para visualizar no mapa.
+                                </MudText>
+                            </MudPaper>
+                        }
+                    </MudItem>
+                    <MudItem xs="12" Class="pt-4">
+                        <MudTextField
+                            T="string"
+                            @bind-Value="Address.Description"
+                            Label="Descrição do Endereço"
+                            Disabled="!HasAdministrativeLocation"
+                            Lines="5" />
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudPaper>

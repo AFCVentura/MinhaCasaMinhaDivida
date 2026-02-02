@@ -8,5 +8,6 @@
 
         public int CityRegionId { get; set; }
         public CityRegion CityRegion { get; set; } = null!;
+        
     }
 }

@@ -86,11 +86,32 @@
         </HeaderContent>
 
         <RowTemplate>
-            <MudTd>@context.Country.Name</MudTd>
-            <MudTd>@context.State.Name</MudTd>
-            <MudTd>@context.City.Name</MudTd>
-            <MudTd>@context.CityRegion.Name</MudTd>
-            <MudTd>@context.Neighborhood.Name</MudTd>
+            <MudTd>
+                <MudLink Href="@($"/locations/countries/{context.Country.Id}")">
+                    @context.Country.Name
+                </MudLink>
+            </MudTd>
+            <MudTd>
+                <MudLink Href="@($"/locations/states/{context.State.Id}")">
+                    @context.State.Name
+                </MudLink>
+            </MudTd>
+            <MudTd>
+                <MudLink Href="@($"/locations/cities/{context.City.Id}")">
+                    @context.City.Name
+                </MudLink>
+            </MudTd>
+            <MudTd>
+                <MudLink Href="@($"/locations/regions/{context.CityRegion.Id}")">
+                    @context.CityRegion.Name
+                </MudLink>
+            </MudTd>
+            <MudTd>
+                <MudLink Href="@($"/locations/neighborhoods/{context.Neighborhood.Id}")">
+                    @context.Neighborhood.Name
+                </MudLink>
+            </MudTd>
+
 
             <MudTd Align="Align.Center">
                 <MudIconButton Icon="@Icons.Material.Filled.Edit"
